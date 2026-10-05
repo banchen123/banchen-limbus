@@ -1,0 +1,5 @@
+# Windows 交叉编译（在 macOS 上构建 x86_64-pc-windows-gnu）
+[target.x86_64-pc-windows-gnu]
+# 用 mingw 的 gcc 作链接器：它自带全部导入库与运行时库
+linker = "x86_64-w64-mingw32-gcc"
+ar = "x86_64-w64-mingw32-ar"
