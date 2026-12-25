@@ -27,11 +27,14 @@ pub enum PingResult {
 struct CustomManifest {
     #[serde(default)]
     version: Option<String>,
+    #[serde(default)]
     url: String,
     #[serde(default)]
     font_url: Option<String>,
     #[serde(default)]
     file_name: Option<String>,
+    #[serde(default)]
+    error: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -141,6 +144,12 @@ async fn resolve_custom_api(client: &Client, api_url: &str) -> Result<ResolvedRe
         .json()
         .await
         .map_err(|e| format!("解析自建节点 JSON 失败: {e}"))?;
+
+    if manifest.url.trim().is_empty() {
+        return Err(manifest
+            .error
+            .unwrap_or_else(|| "该通道暂未放置汉化包文件".to_string()));
+    }
 
     let file_name = manifest
         .file_name

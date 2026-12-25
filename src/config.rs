@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
 
-/// 节点类型，方便后续对接不同形态的自建服务器
+/// 节点类型，方便对接不同形态的服务器
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum NodeKind {
@@ -26,6 +26,7 @@ impl NodeKind {
         }
     }
 
+    #[allow(dead_code)]
     pub const ALL: [NodeKind; 4] = [
         NodeKind::CustomApi,
         NodeKind::GithubRelease,
@@ -91,6 +92,22 @@ impl Default for AppConfig {
                     enabled: true,
                 },
                 NodeConfig {
+                    id: "banchen-ai".to_string(),
+                    name: "班陈ai汉化".to_string(),
+                    kind: NodeKind::CustomApi,
+                    url: "https://duonas.cn:23111/limbus-ai/latest.json".to_string(),
+                    description: "duonas.cn:23111 手动维护的 AI 汉化通道".to_string(),
+                    enabled: true,
+                },
+                NodeConfig {
+                    id: "zero-test".to_string(),
+                    name: "0协会测试汉化通道".to_string(),
+                    kind: NodeKind::CustomApi,
+                    url: "https://duonas.cn:23111/limbus-zero-test/latest.json".to_string(),
+                    description: "duonas.cn:23111 手动维护的 0协会测试汉化通道".to_string(),
+                    enabled: true,
+                },
+                NodeConfig {
                     id: "github-direct".to_string(),
                     name: "GitHub 官方直连".to_string(),
                     kind: NodeKind::GithubRelease,
@@ -115,8 +132,16 @@ impl AppConfig {
         let path = Self::config_path();
         if let Ok(text) = fs::read_to_string(&path) {
             if let Ok(mut cfg) = serde_json::from_str::<AppConfig>(&text) {
+                let defaults = Self::default().nodes;
                 if cfg.nodes.is_empty() {
-                    cfg.nodes = Self::default().nodes;
+                    cfg.nodes = defaults;
+                } else {
+                    // 自动补齐新增的内置节点（兼容旧版 config.json）
+                    for d in defaults {
+                        if !cfg.nodes.iter().any(|n| n.id == d.id) {
+                            cfg.nodes.push(d);
+                        }
+                    }
                 }
                 if !cfg.nodes.iter().any(|n| n.id == cfg.active_node_id) {
                     if let Some(first) = cfg.nodes.first() {
