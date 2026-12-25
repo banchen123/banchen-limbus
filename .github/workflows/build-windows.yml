@@ -1,0 +1,35 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build release exe
+        run: cargo build --release --target x86_64-pc-windows-msvc
+
+      - name: Package Windows zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target/x86_64-pc-windows-msvc/release/banchen-limbus.exe dist/banchen-limbus.exe
+          Compress-Archive -Path dist/banchen-limbus.exe -DestinationPath dist/banchen-limbus-Windows-x64.zip -Force
+          Get-ChildItem dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: banchen-limbus-Windows-x64
+          path: dist/banchen-limbus-Windows-x64.zip

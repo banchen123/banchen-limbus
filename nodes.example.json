@@ -1,0 +1,20 @@
+{
+  "nodes": [
+    {
+      "id": "custom-server",
+      "name": "自建服务器（示例）",
+      "kind": "custom_api",
+      "url": "https://your-server.example.com/api/latest.json",
+      "description": "返回 { \"version\", \"url\", \"font_url\", \"sha256\" } 的 JSON 接口，或改为 direct_file 直链",
+      "enabled": false
+    },
+    {
+      "id": "github-direct",
+      "name": "GitHub 官方直连",
+      "kind": "github_release",
+      "url": "https://api.github.com/repos/LocalizeLimbusCompany/LocalizeLimbusCompany/releases/latest",
+      "description": "直接从 LocalizeLimbusCompany 官方 Release 获取最新汉化包",
+      "enabled": true
+    }
+  ]
+}

@@ -1,28 +1,21 @@
 [package]
 name = "banchen-limbus"
-version = "1.0.0"
-edition = "2021"
-description = "banchen123 の Limbus Company 汉化工具"
+version = "0.2.0"
+edition = "2024"
+description = "Limbus Company 汉化安装工具（Rust + iced 跨平台版）"
 authors = ["banchen123"]
 
 [dependencies]
-eframe = { version = "0.35", default-features = false, features = [
-    "default_fonts",
-    "glow",
-] }
-egui = "0.35"
-serde_json = "1"
-ureq = { version = "3", default-features = false, features = ["native-tls", "json", "gzip"] }
-sevenz-rust2 = "0.13"
-# static：把 liblzma 静态链进二进制，否则会动态依赖
-# Homebrew 的 /opt/homebrew/opt/xz/lib/liblzma.5.dylib ——
-# 打包出来发给别人后在他的机器上会直接打不开。
-xz2 = { version = "0.1", features = ["static"] }
-rfd = "0.15"
-dirs = "7"
+iced = { version = "0.14.0", default-features = false, features = ["wgpu", "crisp", "tokio"] }
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "fs", "time"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["native-tls", "json", "stream"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0"
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+rfd = "0.18.0"
+dirs = "7.0.0"
+futures-util = "0.3"
 
-# build.rs 在**宿主**上运行，交叉编译到 Windows 时也要能用到，
-# 因此不能写成 target.'cfg(windows)'.build-dependencies
 [build-dependencies]
 winresource = "0.1"
 
@@ -32,14 +25,3 @@ lto = true
 codegen-units = 1
 panic = "abort"
 strip = true
-
-[package.metadata]
-# 图标资源位于 assets/，由 build.rs 在 Windows 目标下嵌入
-
-[lib]
-name = "banchen_limbus"
-path = "src/lib.rs"
-
-[[bin]]
-name = "banchen-limbus"
-path = "src/main.rs"
